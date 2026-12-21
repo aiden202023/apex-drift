@@ -58,6 +58,22 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
   #menu h1{font-size:44px}
 }
 @media(max-width:420px){.tracks{grid-template-columns:1fr 1fr}}
+/* phone held sideways: menu becomes a side panel so Start is reachable */
+@media(max-width:820px) and (max-height:500px) and (orientation:landscape){
+  #menu{top:0;width:min(420px,58%);border-radius:0 18px 18px 0;gap:6px;padding-top:max(10px,env(safe-area-inset-top));padding-left:max(18px,env(safe-area-inset-left));padding-right:18px}
+  #menu h1{font-size:34px}
+  .lede{font-size:14px;margin:0}
+  .lab{margin-top:6px}
+  .opt{padding:8px 10px}
+  .opt b{font-size:19px}
+  .opt span{font-size:12.5px}
+  .trk svg{display:none}
+  .startb{margin-top:10px;min-height:54px}
+  .tleft button{width:72px;height:72px}
+  .tright{grid-template-columns:repeat(2,70px)}
+  .tright button{height:54px}
+  .tright .gas,.tright .brk{height:80px}
+}
 
 /* HUD */
 #hud{position:absolute;inset:0;pointer-events:none;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.55);font-family:'Barlow Condensed',sans-serif}
