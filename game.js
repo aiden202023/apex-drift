@@ -66,17 +66,19 @@ function saveSettings() { try { localStorage.setItem('apexdrift.settings', JSON.
 // ---------- renderer ----------
 const canvas = $('gl');
 let renderer;
-try { renderer = new T3.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); }
+// Phones and tablets get lighter graphics so the frame rate holds up.
+const LOW_GFX = matchMedia('(pointer: coarse)').matches;
+try { renderer = new T3.WebGLRenderer({ canvas, antialias: !LOW_GFX, powerPreference: 'high-performance' }); }
 catch (e) { loading.textContent = 'This device could not start 3D graphics (WebGL is off or unsupported).'; return; }
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, LOW_GFX ? 1.25 : 1.75));
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = T3.PCFSoftShadowMap;
+renderer.shadowMap.type = LOW_GFX ? T3.PCFShadowMap : T3.PCFSoftShadowMap;
 const scene = new T3.Scene();
 const camera = new T3.PerspectiveCamera(62, 1, 0.5, 4000);
 const hemi = new T3.HemisphereLight(0xffffff, 0x444444, 0.6);
 const sun = new T3.DirectionalLight(0xffffff, 1);
 sun.castShadow = true;
-sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.mapSize.set(LOW_GFX ? 1024 : 2048, LOW_GFX ? 1024 : 2048);
 Object.assign(sun.shadow.camera, { left: -45, right: 45, top: 45, bottom: -45, near: 1, far: 420 });
 sun.shadow.camera.updateProjectionMatrix();
 sun.shadow.bias = -0.0004;
@@ -951,7 +953,7 @@ const camS = { ang: 0, orbit: 0, y: 3.3 };
 function viewShift() {
   const W = canvas.clientWidth, Hh = canvas.clientHeight, m = $('menu');
   if (m.hidden || !W || !Hh) { if (camera.view && camera.view.enabled) camera.clearViewOffset(); return; }
-  if (W > 820) camera.setViewOffset(W, Hh, W / 2 - (m.offsetWidth + (W - m.offsetWidth) / 2), 0, W, Hh);
+  if (m.offsetTop < 2) camera.setViewOffset(W, Hh, W / 2 - (m.offsetWidth + (W - m.offsetWidth) / 2), 0, W, Hh);
   else camera.setViewOffset(W, Hh, 0, Hh / 2 - m.offsetTop / 2, W, Hh);
 }
 function updateCamera(dt) {
