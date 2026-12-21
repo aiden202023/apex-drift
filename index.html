@@ -130,6 +130,8 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .card .seg{background:#eceef1;margin-top:12px}
 .card .seg button{color:var(--ink)}
 .card .seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+#bTrack{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+#bTrack button{line-height:1.1;padding:6px;font-size:16px}
 .rbig{font:800 italic 64px/1 'Barlow Condensed',sans-serif;color:var(--red);margin-top:6px}
 .rsub{font-size:16px;color:var(--muted)}
 .pb{display:inline-block;margin-top:8px;background:var(--yel);color:var(--ink);font:800 italic 18px 'Barlow Condensed',sans-serif;padding:2px 10px;border-radius:6px}
@@ -208,6 +210,11 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
     <div class="lab">Driving help</div>
     <div class="seg" id="assist"><button data-v="easy">Easy</button><button data-v="pro">Pro</button></div>
     <p class="hint" id="assistHint"></p>
+    <div id="rivalsWrap">
+      <div class="lab">Rival difficulty</div>
+      <div class="seg" id="rivals"><button data-v="easy">Easy</button><button data-v="medium">Medium</button><button data-v="hard">Hard</button></div>
+      <p class="hint" id="rivalsHint"></p>
+    </div>
     <button id="start" class="startb">Start</button>
     <div class="row2"><button id="openBoard" class="ghost">Leaderboard</button><button id="openHelp" class="ghost">How to play</button></div>
   </section>
