@@ -35,7 +35,22 @@ const TRACKS = [
     pts: [[0, 0], [200, 0], [300, 60], [310, 160], [230, 200], [150, 160], [80, 200], [60, 280], [-40, 300], [-140, 260], [-185, 185], [-165, 120], [-105, 95], [-95, 45], [-60, -2]],
     th: { sky: ['#050918', '#26305f'], fog: '#1a2046', fogNear: 160, fogFar: 1150, ground: '#1f2b23', runoff: '#30383a', asphalt: '#30333a',
       sun: '#a8b8ff', sunI: 0.5, sunDir: [40, 100, -30], hemi: ['#6070b0', '#14181c', 0.6], wall: ['#13b5c8', '#ffffff'], wallInk: ['#ffffff', '#0b6b78'],
-      mount: '#1d2747', smoke: '#cfd6ea', scenery: 'night' } }
+      mount: '#1d2747', smoke: '#cfd6ea', scenery: 'night' } },
+  { id: 'alpine', name: 'Alpine Pass', note: 'Snowy hairpins between pine forests', scale: 1.15, width: 16,
+    pts: [[0, 0], [160, 0], [240, 50], [250, 140], [190, 190], [130, 160], [70, 190], [60, 270], [120, 330], [60, 390], [-60, 380], [-120, 300], [-110, 200], [-170, 130], [-150, 40], [-80, 0]],
+    th: { sky: ['#5f9bd8', '#eaf3fb'], fog: '#e6eef6', fogNear: 240, fogFar: 1400, ground: '#e9eff4', runoff: '#c3ccd4', asphalt: '#3a3e45',
+      sun: '#ffffff', sunI: 0.95, sunDir: [80, 70, 60], hemi: ['#eef6ff', '#9aa8b6', 0.72], wall: ['#2f6df0', '#ffffff'], wallInk: ['#ffffff', '#2f6df0'],
+      mount: '#7d8b99', cap: '#f4f8fb', smoke: '#f4f7fa', dust: '#f2f6fa', scenery: 'alpine' } },
+  { id: 'autumn', name: 'Autumn Woods', note: 'Flowing curves through golden trees', scale: 1.15, width: 17,
+    pts: [[0, 0], [180, -20], [300, 30], [330, 130], [270, 200], [300, 290], [220, 350], [100, 320], [30, 250], [-60, 300], [-170, 260], [-210, 160], [-150, 80], [-180, 10], [-100, -30]],
+    th: { sky: ['#6d8fc7', '#f6dcb0'], fog: '#efd6ae', fogNear: 230, fogFar: 1400, ground: '#7a8a3a', runoff: '#a59a5a', asphalt: '#3d3f44',
+      sun: '#ffd9a0', sunI: 1.1, sunDir: [-90, 60, 70], hemi: ['#fff0d8', '#5a4a24', 0.68], wall: ['#ff7a1a', '#ffffff'], wallInk: ['#ffffff', '#c2560c'],
+      mount: '#7d6a4a', smoke: '#f1ece4', dust: '#8a6a3a', scenery: 'autumn' } },
+  { id: 'airfield', name: 'Airfield Sprint', note: 'Long straights past the hangars', scale: 1.2, width: 18,
+    pts: [[0, 0], [260, 0], [380, 20], [420, 90], [380, 150], [260, 160], [200, 200], [140, 160], [0, 160], [-120, 150], [-170, 90], [-140, 20], [-70, 0]],
+    th: { sky: ['#3b86d6', '#dcebf6'], fog: '#dcebf6', fogNear: 300, fogFar: 1700, ground: '#8ea35a', runoff: '#a9b27a', asphalt: '#43464c',
+      sun: '#fff6e6', sunI: 1.1, sunDir: [50, 95, -60], hemi: ['#e8f3ff', '#5e6e3a', 0.72], wall: ['#ffc81a', '#14161a'], wallInk: ['#14161a', '#ffc81a'],
+      mount: '#9fb1c2', smoke: '#eef0f2', dust: '#b39a6a', scenery: 'airfield' } }
 ];
 const COLORS = [['Red', '#e63329'], ['Blue', '#2f6df0'], ['Yellow', '#ffc81a'], ['Green', '#1fa85a'], ['Purple', '#8b4cf0'], ['White', '#f0f0f0'], ['Orange', '#ff7a1a'], ['Teal', '#11b3ae']];
 const RIVALS = ['Kito Rae', 'Mara Voss', 'Dex Holm', 'Juno Park', 'Sami Arden'];
@@ -44,20 +59,26 @@ const MODES = {
   race: { name: 'Grand Prix', desc: '3 laps vs 5 rivals. Drifting charges boost.', start: 'Start race' }
 };
 const ASSIST = {
-  easy: { accel: 16, top: 74, maxYaw: 2.75, grip: 8, driftGrip: 1.8, powerOS: 1.3, autoCS: 1.6, cap: 0.95, flick: 23, flickRate: 2.4, slipLoss: 4.5, ai: 0.84,
-    hint: 'Easy keeps the car from spinning and helps you hold a slide. Rivals are a little slower.' },
-  pro: { accel: 17, top: 76, maxYaw: 2.6, grip: 7, driftGrip: 1.35, powerOS: 2.7, autoCS: 0.4, cap: 1.3, flick: 27, flickRate: 1.5, slipLoss: 6, ai: 0.95,
-    hint: 'Pro allows bigger angles and needs real counter-steer. Rivals are quicker.' }
+  easy: { accel: 16, top: 74, maxYaw: 2.75, grip: 8, driftGrip: 1.8, powerOS: 1.3, autoCS: 1.6, cap: 0.95, flick: 23, flickRate: 2.4, slipLoss: 4.5,
+    hint: 'Easy keeps the car from spinning and helps you hold a slide.' },
+  pro: { accel: 17, top: 76, maxYaw: 2.6, grip: 7, driftGrip: 1.35, powerOS: 2.7, autoCS: 0.4, cap: 1.3, flick: 27, flickRate: 1.5, slipLoss: 6,
+    hint: 'Pro allows bigger angles and needs real counter-steer.' }
+};
+// Rival difficulty (Grand Prix only): pace is a share of each corner's top speed; catchup is how much rivals ease off when ahead of you.
+const RIVAL_LV = {
+  easy: { name: 'Easy', pace: 0.8, catchup: 0.08, hint: 'Rivals take it gently. Good for learning a track.' },
+  medium: { name: 'Medium', pace: 0.89, catchup: 0.05, hint: 'A fair fight. You need clean laps to win.' },
+  hard: { name: 'Hard', pace: 0.95, catchup: 0.025, hint: 'Rivals drive near the limit. Use your boost well.' }
 };
 const DRIFT_TIME = 90, LAPS = 3, STEP = 1 / 120;
 
 // ---------- settings (remembered on this device, and across page updates) ----------
-const S0 = { name: '', mode: 'drift', track: 'harbour', color: 0, assist: 'easy', muted: false, cam: 0 };
+const S0 = { name: '', mode: 'drift', track: 'harbour', color: 0, assist: 'easy', rivals: 'medium', muted: false, cam: 0 };
 function cleanSettings(s) {
   s = s && typeof s === 'object' ? s : {};
   return { name: typeof s.name === 'string' ? s.name.slice(0, 16) : '', mode: s.mode === 'race' ? 'race' : 'drift',
     track: TRACKS.some(t => t.id === s.track) ? s.track : 'harbour', color: clamp(s.color | 0, 0, COLORS.length - 1),
-    assist: s.assist === 'pro' ? 'pro' : 'easy', muted: !!s.muted, cam: s.cam === 1 ? 1 : 0 };
+    assist: s.assist === 'pro' ? 'pro' : 'easy', rivals: RIVAL_LV[s.rivals] && Object.prototype.hasOwnProperty.call(RIVAL_LV, s.rivals) ? s.rivals : 'medium', muted: !!s.muted, cam: s.cam === 1 ? 1 : 0 };
 }
 let settings = Object.assign({}, S0);
 try { settings = cleanSettings(JSON.parse(localStorage.getItem('apexdrift.settings') || 'null')); } catch (e) { /* storage unavailable */ }
@@ -210,6 +231,7 @@ function buildTrackScene(T) {
   hemi.color.set(th.hemi[0]); hemi.groundColor.set(th.hemi[1]); hemi.intensity = th.hemi[2];
   sun.color.set(th.sun); sun.intensity = th.sunI; sunDir.set(th.sunDir[0], th.sunDir[1], th.sunDir[2]).normalize().multiplyScalar(160);
   carFill.intensity = night ? 1.1 : 0;
+  smokeColor.set(th.smoke || '#eeeeee'); dustColor.set(th.dust || '#a08060');
 
   // ground
   const gTex = noiseTex.clone(); gTex.needsUpdate = true; gTex.repeat.set(500, 500); gTex._keep = false;
@@ -278,13 +300,14 @@ function buildTrackScene(T) {
   // scenery
   const spanX = T.maxX - T.minX + 700, spanZ = T.maxZ - T.minZ + 700;
   const M4 = new T3.Matrix4(), Q = new T3.Quaternion(), V = new T3.Vector3(), SC = new T3.Vector3(), UP = new T3.Vector3(0, 1, 0), COL = new T3.Color();
-  const waterZ = T.minZ - 70;
+  const waterZ = T.minZ - 70, runZ = T.minZ - 120;
   function scatter(count, minClear, fn) {
     let n = 0, tries = 0;
     while (n < count && tries < count * 25) {
       tries++;
       const x = T.cx + (r() - 0.5) * spanX, z = T.cz + (r() - 0.5) * spanZ;
       if (th.scenery === 'harbour' && z < waterZ + 25) continue;
+      if (th.scenery === 'airfield' && Math.abs(z - runZ) < 60) continue;
       if (distTrack(T, x, z) < T.wallD + minClear) continue;
       fn(n, x, z); n++;
     }
@@ -331,6 +354,66 @@ function buildTrackScene(T) {
       const mesa = new T3.Mesh(new T3.CylinderGeometry(rad * 0.75, rad, h, 7), mesaM); mesa.position.set(T.cx + Math.cos(a) * d, h / 2, T.cz + Math.sin(a) * d); G0.add(mesa);
     }
   }
+  function trees(NT, minClear, crownGeo, trunkGeo, cols, trunkCol) {
+    const crowns = new T3.InstancedMesh(crownGeo, std({ flatShading: true }), NT);
+    const trunks = new T3.InstancedMesh(trunkGeo, std({ color: trunkCol }), NT);
+    const n = scatter(NT, minClear, (k, x, z) => {
+      const s = 0.8 + r() * 0.8; Q.setFromAxisAngle(UP, r() * TAU); M4.compose(V.set(x, 0, z), Q, SC.set(s, s * (0.85 + r() * 0.4), s));
+      crowns.setMatrixAt(k, M4); trunks.setMatrixAt(k, M4); crowns.setColorAt(k, COL.set(cols[(r() * cols.length) | 0]));
+    });
+    crowns.count = trunks.count = n; crowns.castShadow = true; G0.add(crowns, trunks);
+  }
+  if (th.scenery === 'alpine') {
+    trees(LOW_GFX ? 300 : 420, 8, new T3.ConeGeometry(2.6, 11, 7).translate(0, 8, 0), new T3.CylinderGeometry(0.3, 0.45, 3, 6).translate(0, 1.5, 0),
+      ['#1f4a2c', '#24563a', '#1a3f27', '#2d5e3a'], '#5a4030');
+    const rocks = new T3.InstancedMesh(new T3.DodecahedronGeometry(1, 0), std({ color: '#8a939c', flatShading: true }), 60);
+    const n = scatter(60, 6, (k, x, z) => { Q.setFromEuler(new T3.Euler(r() * 0.4, r() * TAU, r() * 0.4)); const s = 1.5 + r() * 3.5; M4.compose(V.set(x, s * 0.3, z), Q, SC.set(s, s * (0.7 + r()), s)); rocks.setMatrixAt(k, M4); });
+    rocks.count = n; rocks.castShadow = true; G0.add(rocks);
+  }
+  if (th.scenery === 'autumn') {
+    trees(LOW_GFX ? 280 : 380, 8, new T3.IcosahedronGeometry(3.6, 0).translate(0, 6.6, 0), new T3.CylinderGeometry(0.35, 0.5, 4.6, 6).translate(0, 2.3, 0),
+      ['#d9531e', '#e88a1a', '#f2b62a', '#b83a1f', '#8a9a2a', '#e0a020'], '#5b3d26');
+    const bales = new T3.InstancedMesh(new T3.CylinderGeometry(1.3, 1.3, 1.6, 14).rotateZ(Math.PI / 2).translate(0, 1.3, 0), std({ color: '#d8b25a', roughness: 1 }), 50);
+    const nb = scatter(50, 4, (k, x, z) => { Q.setFromAxisAngle(UP, r() * TAU); M4.compose(V.set(x, 0, z), Q, SC.set(1, 1, 1)); bales.setMatrixAt(k, M4); });
+    bales.count = nb; bales.castShadow = true; G0.add(bales);
+  }
+  if (th.scenery === 'airfield') {
+    const runway = new T3.Mesh(new T3.PlaneGeometry(1500, 46).rotateX(-Math.PI / 2), std({ color: '#3a3d42', roughness: 0.95 }));
+    runway.position.set(T.cx, 0.04, runZ); G0.add(runway);
+    const dashGeo = new T3.PlaneGeometry(26, 1.4).rotateX(-Math.PI / 2), dashM = new T3.MeshBasicMaterial({ color: 0xf2f2f2 });
+    const dashes = new T3.InstancedMesh(dashGeo, dashM, 25);
+    for (let d = 0; d < 25; d++) { M4.compose(V.set(T.cx - 720 + d * 60, 0.06, runZ), Q.identity(), SC.set(1, 1, 1)); dashes.setMatrixAt(d, M4); }
+    G0.add(dashes);
+    const shedM = std({ color: '#aeb6bf', roughness: 0.55, metalness: 0.3 }), roofM = std({ color: '#8d969f', roughness: 0.5, metalness: 0.35, side: T3.DoubleSide }), doorM = std({ color: '#2b2f36' });
+    let placed = 0;
+    for (let h = 0; h < 14 && placed < 6; h++) {
+      const x = T.cx - 330 + h * 60, z = T.maxZ + 95;
+      if (distTrack(T, x, z) < T.wallD + 30) continue;
+      const g = new T3.Group();
+      const body = new T3.Mesh(new T3.BoxGeometry(40, 10, 30), shedM); body.position.y = 5; g.add(body);
+      const roof = new T3.Mesh(new T3.CylinderGeometry(20, 20, 30, 18, 1, true, -Math.PI / 2, Math.PI), roofM); roof.rotation.x = -Math.PI / 2; roof.scale.set(1, 1, 0.45); roof.position.y = 10; g.add(roof);
+      const door = new T3.Mesh(new T3.PlaneGeometry(30, 8.5), doorM); door.position.set(0, 4.25, -15.05); door.rotation.y = Math.PI; g.add(door);
+      body.castShadow = roof.castShadow = true;
+      g.position.set(x, 0, z); G0.add(g); placed++;
+    }
+    const towerX = T.cx + 360, towerZ = T.maxZ + 70;
+    if (distTrack(T, towerX, towerZ) > T.wallD + 15) {
+      const tower = new T3.Mesh(new T3.CylinderGeometry(2.6, 3.2, 22, 10), shedM); tower.position.set(towerX, 11, towerZ); tower.castShadow = true; G0.add(tower);
+      const cab = new T3.Mesh(new T3.CylinderGeometry(6, 5, 5, 8), std({ color: '#2a4a6a', roughness: 0.2, metalness: 0.5 })); cab.position.set(towerX, 24.5, towerZ); G0.add(cab);
+    }
+    const planeM = std({ color: '#f4f4f4', roughness: 0.5 }), stripeM = std({ color: '#e8392b' });
+    for (let pl = 0; pl < 3; pl++) {
+      const g = new T3.Group();
+      const fus = new T3.Mesh(new T3.CylinderGeometry(0.8, 1.2, 14, 10).rotateX(Math.PI / 2), planeM); fus.position.y = 2.2; g.add(fus);
+      const wing = new T3.Mesh(new T3.BoxGeometry(17, 0.3, 3), planeM); wing.position.set(0, 2.6, 0.5); g.add(wing);
+      const tail = new T3.Mesh(new T3.BoxGeometry(5, 0.25, 1.8), stripeM); tail.position.set(0, 2.4, -6.3); g.add(tail);
+      const fin = new T3.Mesh(new T3.BoxGeometry(0.25, 3, 2), stripeM); fin.position.set(0, 3.8, -6.3); g.add(fin);
+      fus.castShadow = wing.castShadow = true;
+      g.position.set(T.cx - 200 + pl * 140, 0, runZ + 45); g.rotation.y = 0.4 + pl * 0.5; G0.add(g);
+    }
+    trees(LOW_GFX ? 70 : 110, 20, new T3.ConeGeometry(3.2, 8.5, 7).translate(0, 7.2, 0), new T3.CylinderGeometry(0.35, 0.5, 3.2, 6).translate(0, 1.6, 0),
+      ['#2f6b2a', '#3d7f2f', '#4a8a36'], '#6b4a2f');
+  }
   if (th.scenery === 'night') {
     const bm = new T3.MeshBasicMaterial({ map: windowTex });
     windowTex.repeat.set(3, 8);
@@ -355,10 +438,11 @@ function buildTrackScene(T) {
     const sg = new T3.BufferGeometry(); sg.setAttribute('position', new T3.Float32BufferAttribute(sp, 3));
     G0.add(new T3.Points(sg, new T3.PointsMaterial({ color: 0xffffff, size: 2, sizeAttenuation: false, fog: false })));
   } else {
-    const mm = std({ color: th.mount, flatShading: true });
+    const mm = std({ color: th.mount, flatShading: true }), capM = th.cap ? std({ color: th.cap, flatShading: true }) : null;
     for (let m = 0; m < 26; m++) {
       const a = (m / 26) * TAU + r() * 0.2, d = 1150 + r() * 250, rad = 140 + r() * 160, h = 140 + r() * 220;
       const cone = new T3.Mesh(new T3.ConeGeometry(rad, h, 6), mm); cone.position.set(T.cx + Math.cos(a) * d, h / 2 - 5, T.cz + Math.sin(a) * d); cone.rotation.y = r() * TAU; G0.add(cone);
+      if (th.cap) { const hc = h * 0.42, cap = new T3.Mesh(new T3.ConeGeometry(rad * 0.42 * 1.03, hc * 1.01, 6), capM); cap.position.set(cone.position.x, h - 5 - hc / 2, cone.position.z); cap.rotation.y = cone.rotation.y; G0.add(cap); }
     }
   }
   buildMini(T);
@@ -534,7 +618,7 @@ const GEARS = [0, 80, 120, 155, 188, 218, 246, 272, 999];
 function gearOf(kmh) { let g = 1; while (g < 8 && kmh > GEARS[g]) g++; return { g, f: clamp((kmh - GEARS[g - 1]) / (GEARS[g] - GEARS[g - 1]), 0, 1) }; }
 
 // ---------- state ----------
-const G = { state: 'boot', mode: 'drift', assist: 'easy', track: null, time: 0, cd: 0, goAt: 3.6, score: 0, chain: null, bestChain: 0, boost: 0, shake: 0, results: null, finishT: 0 };
+const G = { state: 'boot', mode: 'drift', assist: 'easy', rivals: 'medium', track: null, time: 0, cd: 0, goAt: 3.6, score: 0, chain: null, bestChain: 0, boost: 0, shake: 0, results: null, finishT: 0 };
 function newCar() { return { x: 0, z: 0, h: 0, vx: 0, vz: 0, yaw: 0, steer: 0, drift: 0, beta: 0, vF: 0, speed: 0, idx: 0, lastIdx: 0, total: 0, d: 0, off: false, offT: 0, boosting: false, laps: 0, lapStart: 0, best: Infinity, wrongT: 0, skL: null, skR: null, slip: 0 }; }
 const P = newCar();
 let playerMesh = null;
@@ -669,8 +753,9 @@ function aiPose(a) {
 function stepAI(a, dt) {
   const T = G.track, N = T.N, half = T.half;
   const i = ((Math.floor(a.s) % N) + N) % N;
-  const rub = 1 - clamp((a.total - P.total) * T.ds, -350, 350) / 350 * 0.05;
-  let target = T.vmax[(i + 10) % N] * a.skill * rub * ASSIST[G.assist].ai;
+  const LV = RIVAL_LV[G.rivals];
+  const rub = 1 - clamp((a.total - P.total) * T.ds, -350, 350) / 350 * LV.catchup;
+  let target = T.vmax[(i + 10) % N] * a.skill * rub * LV.pace;
   if (a.finished) target *= 0.6;
   // racing line: drift to the inside of the next corner
   const kAhead = T.S[(i + 18) % N].k;
@@ -812,7 +897,7 @@ function cleanEntry(d) {
   const track = TRACKS.some(t => t.id === d.track) ? d.track : null;
   const value = Number(d.value);
   if (!mode || !track || !isFinite(value) || value <= 0) return null;
-  return { mode, track, name: String(d.name || 'Driver').slice(0, 16), value: Math.round(value), pos: clamp(Number(d.pos) | 0, 0, 6), assist: d.assist === 'pro' ? 'pro' : 'easy', color: clamp(Number(d.color) | 0, 0, COLORS.length - 1), at: Number(d.at) || 0 };
+  return { mode, track, name: String(d.name || 'Driver').slice(0, 16), value: Math.round(value), pos: clamp(Number(d.pos) | 0, 0, 6), assist: d.assist === 'pro' ? 'pro' : 'easy', rivals: Object.prototype.hasOwnProperty.call(RIVAL_LV, d.rivals) ? d.rivals : '', color: clamp(Number(d.color) | 0, 0, COLORS.length - 1), at: Number(d.at) || 0 };
 }
 const keyOf = e => e.mode + '-' + e.track + '-' + slug(e.name);
 const better = (mode, a, b) => mode === 'drift' ? a > b : a < b;
@@ -873,7 +958,7 @@ function renderList(ol, mode, track, me) {
     const rk = document.createElement('b'); rk.textContent = String(i + 1);
     const dot = document.createElement('i'); dot.style.background = COLORS[e.color][1];
     const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = e.name;
-    const tg = document.createElement('small'); tg.textContent = (e.assist === 'pro' ? 'Pro' : 'Easy') + (mode === 'race' && e.pos ? ' · P' + e.pos : '');
+    const tg = document.createElement('small'); tg.textContent = (e.assist === 'pro' ? 'Pro' : 'Easy') + (mode === 'race' && e.pos ? ' · P' + e.pos + (e.rivals ? ' vs ' + RIVAL_LV[e.rivals].name : '') : '');
     const v = document.createElement('strong'); v.textContent = mode === 'drift' ? fmtInt(e.value) : fmtTime(e.value / 1000);
     li.append(rk, dot, nm, tg, v); ol.append(li);
   });
@@ -1066,7 +1151,7 @@ function stageMenuCar() {
 }
 function setupRun() {
   ensureTrack(settings.track); clearSkids(); clearSmoke();
-  G.mode = settings.mode; G.assist = settings.assist;
+  G.mode = settings.mode; G.assist = settings.assist; G.rivals = settings.rivals;
   G.time = 0; G.cd = 0; G.goAt = 3.3 + 0.2 + Math.random() * 0.6; G.score = 0; G.chain = null; G.bestChain = 0; G.boost = 0.25; G.shake = 0; G.results = null; G.lit = 0;
   Object.assign(P, newCar());
   const T = G.track;
@@ -1082,7 +1167,7 @@ function setupRun() {
   gantryLights.forEach(m => m.color.set(0x3a1010));
   H.lights.querySelectorAll('i').forEach(i => i.classList.remove('on'));
   H.lights.hidden = false;
-  setText(H.tag, MODES[G.mode].name + ' · ' + T.def.name + (G.assist === 'pro' ? ' · Pro' : ''));
+  setText(H.tag, MODES[G.mode].name + ' · ' + T.def.name + (G.assist === 'pro' ? ' · Pro' : '') + (G.mode === 'race' ? ' · ' + RIVAL_LV[G.rivals].name + ' rivals' : ''));
   H.boostWrap.hidden = G.mode !== 'race'; H.tBoost.hidden = G.mode !== 'race';
   G.state = 'countdown';
 }
@@ -1161,7 +1246,7 @@ function endRun(r) {
   const name = settings.name || 'Driver';
   const prev = entries(r.mode, settings.track).find(e => slug(e.name) === slug(name));
   const isPB = r.value > 0 && (!prev || better(r.mode, r.value, prev.value));
-  const entry = { mode: r.mode, track: settings.track, name, value: r.value, pos: r.pos, assist: G.assist, color: settings.color, at: Date.now() };
+  const entry = { mode: r.mode, track: settings.track, name, value: r.value, pos: r.pos, assist: G.assist, rivals: r.mode === 'race' ? G.rivals : '', color: settings.color, at: Date.now() };
   G.results = { mode: r.mode, track: settings.track, name };
   if (r.value > 0) submitScore(entry);
   setTimeout(() => {
@@ -1183,6 +1268,9 @@ function renderMenu() {
   $('swatches').innerHTML = COLORS.map((c, i) => '<button class="sw" data-v="' + i + '" aria-label="' + c[0] + '" title="' + c[0] + '" aria-pressed="' + (settings.color === i) + '" style="background:' + c[1] + '"></button>').join('');
   $('assist').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === settings.assist));
   setText($('assistHint'), ASSIST[settings.assist].hint);
+  $('rivalsWrap').hidden = settings.mode !== 'race';
+  $('rivals').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === settings.rivals));
+  setText($('rivalsHint'), RIVAL_LV[settings.rivals].hint);
   setText($('start'), MODES[settings.mode].start);
 }
 function focusIn(id, v) { const b = $(id).querySelector('[data-v="' + v + '"]'); if (b) b.focus(); }
@@ -1191,6 +1279,7 @@ function bindMenu() {
   $('tracks').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; settings.track = b.dataset.v; saveSettings(); renderMenu(); stageMenuCar(); focusIn('tracks', settings.track); });
   $('swatches').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; settings.color = +b.dataset.v; saveSettings(); renderMenu(); playerMesh.paint.color.set(COLORS[settings.color][1]); focusIn('swatches', settings.color); });
   $('assist').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; settings.assist = b.dataset.v; saveSettings(); renderMenu(); focusIn('assist', settings.assist); });
+  $('rivals').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; settings.rivals = b.dataset.v; saveSettings(); renderMenu(); focusIn('rivals', settings.rivals); });
   $('name').addEventListener('input', () => { settings.name = $('name').value.slice(0, 16); saveSettings(); });
   $('start').addEventListener('click', startGame);
   $('openBoard').addEventListener('click', () => { boardSel.mode = settings.mode; boardSel.track = settings.track; $('board').hidden = false; renderBoards(); $('bClose').focus(); });
